@@ -7,6 +7,7 @@ produce a partial or corrupted file: on any failure it exits non-zero
 and leaves any previously written entry untouched.
 """
 
+import argparse
 import os
 import sys
 
@@ -39,14 +40,29 @@ def write_entry(path, text):
     os.chmod(path, 0o644)
 
 
-def main():
+def parse_args(argv=None):
+    """Parse command-line options for the entry writer."""
+    parser = argparse.ArgumentParser(
+        description="Write the phone-at-1% one-line joke entry to a file."
+    )
+    parser.add_argument(
+        "--output",
+        default=OUTPUT_PATH,
+        metavar="PATH",
+        help="destination file for the entry (default: %(default)s)",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
     try:
         entry = validate_entry(ENTRY)
-        write_entry(OUTPUT_PATH, entry)
+        write_entry(args.output, entry)
     except (ValueError, OSError) as exc:
         print("error: failed to produce entry: %s" % exc, file=sys.stderr)
         return 1
-    print("wrote %d characters to %s" % (len(entry), OUTPUT_PATH))
+    print("wrote %d characters to %s" % (len(entry), args.output))
     return 0
 
 
